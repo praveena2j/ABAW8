@@ -71,6 +71,8 @@ HGRJCA improved on the reimplemented RJCA baseline by **0.024 for valence** and 
 | [RJCMA · CVPRW 2024](https://github.com/praveena2j/RJCMA) | How can recursive attention combine audio, video and text? |
 | [DCA · ICME 2024](https://github.com/praveena2j/Dynamic-CrossAttention) | When should a gate retain an original feature? |
 
+For experiments with incomplete facial annotations, see the [IEEE TAFFC review and interactive bibliography](https://github.com/praveena2j/awesome-Weakly-Supervised-Facial-Behavior-Analysis#classification-incomplete). It covers the supervision used to train facial models, a separate question from how to fuse audio and video.
+
 ## Citation
 
 If you use GRJCA or HGRJCA, please cite the [CVPR Workshops paper](https://doi.org/10.1109/CVPRW67362.2025.00573). The [March preprint](https://arxiv.org/abs/2503.12261) uses an earlier title.
