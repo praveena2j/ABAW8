@@ -113,7 +113,7 @@ class Experiment(GenericExperiment):
                                                    kernel_size=self.tcn_kernel_size,
                                                    tcn_channel=self.config['tcn']['channels'], modal_dim=self.modal_dim, num_heads=self.num_heads,
                                                    root_dir=self.load_path, device=self.device)
-            model.init()
+            model.init(fusion=getattr(self.args, 'fusion', 'grjca'))
         elif self.model_name == "CAN":
             model = CAN(root_dir=self.load_path, modalities=modality, tcn_settings=self.config['tcn_settings'], backbone_settings=self.config['backbone_settings'], output_dim=len(self.continuous_label_dim), device=self.device)
 

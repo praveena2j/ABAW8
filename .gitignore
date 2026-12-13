@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+runs/
+pretrained_model/
+*.pth
+*.pkl
+*.npy
+*.npz
+scores.csv
+.DS_Store

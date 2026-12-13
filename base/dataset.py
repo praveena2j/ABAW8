@@ -27,7 +27,10 @@ class GenericDataArranger(object):
         train_validate_range = self.partition_range['train'] + self.partition_range['validate']
         assert  len(train_validate_range) == self.fold_to_partition['train'] + self.fold_to_partition['validate']
 
-        partition_range = list(np.roll(train_validate_range, fold))
+        # The six folds have different sizes. Roll the indices rather than
+        # coercing a ragged list of arrays into a single NumPy array.
+        order = np.roll(np.arange(len(train_validate_range)), fold)
+        partition_range = [train_validate_range[i] for i in order]
         partition_range += self.partition_range['test'] + self.partition_range['extra']
         partitioned_trial = {}
 

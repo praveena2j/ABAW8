@@ -372,7 +372,7 @@ class LFAN(nn.Module):
 
         return vggish
 
-    def init(self):
+    def init(self, fusion="grjca"):
         self.output_dim = 1
 
 
@@ -398,8 +398,13 @@ class LFAN(nn.Module):
         #self.coattn = DCNLayer(256, 128, 128, 4, 0.6)
 
 
-        #self.HGRJCA = HGRJCA_cam()
-        self.GRJCA = GRJCA_cam()
+        # Preserve the GRJCA parameter names used by existing checkpoints.
+        if fusion == "grjca":
+            self.GRJCA = GRJCA_cam()
+        elif fusion == "hgrjca":
+            self.HGRJCA = HGRJCA_cam()
+        else:
+            raise ValueError(f"Unknown fusion block: {fusion}")
 
         #self.regressor = nn.Linear(384, self.output_dim)
         self.regressor1 = nn.Linear(384, 256)
@@ -434,7 +439,8 @@ class LFAN(nn.Module):
             X[modal] = self.bn[modal](X[modal]).transpose(1, 2)
            
 
-        c = self.GRJCA(X['video'], X['logmel'])
+        fusion = self.HGRJCA if hasattr(self, 'HGRJCA') else self.GRJCA
+        c = fusion(X['video'], X['logmel'])
         #video, audio, text = self.coattn(X['video'], X['logmel'], X['bert'])
         #follower = self.fusion(X)
         #c = torch.cat((video, audio, text), dim=-1)

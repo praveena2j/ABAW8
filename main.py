@@ -1,11 +1,12 @@
 import sys
 import argparse
+from pathlib import Path
 
 if __name__ == '__main__':
     frame_size = 48
     crop_size = 40
 
-    parser = argparse.ArgumentParser(description='Say hello')
+    parser = argparse.ArgumentParser(description='Train an ABAW8 valence or arousal model')
 
     # 1. Experiment Setting
     # 1.1. Server
@@ -16,15 +17,14 @@ if __name__ == '__main__':
                                                                                'It should be set to 1 if the user has no right to specify cpu and gpu usage, '
                                                                                'e.g., on Google Colab or NSCC.')
 
-    # 1.2. Paths
-    parser.add_argument('-dataset_path', default='/misc/scratch11/6th-ABAW_Competition_2024/6th-ABAW_Competition_23Feb2024/ABAW6_48', type=str,
-                        help='The root directory of the preprocessed dataset.')  # /scratch/users/ntu/su012/dataset/mahnob
-    parser.add_argument('-load_path', default='/misc/scratch11/6th-ABAW_Competition_2024/6th-ABAW_Competition_23Feb2024/pretrained_model', type=str,
-                        help='The path to load the trained models, such as the backbone.')  # /scratch/users/ntu/su012/pretrained_model
-    parser.add_argument('-save_path', default='/misc/scratch11/8th-ABAW_Competition/save', type=str,
-                        help='The path to save the trained models ')  # /scratch/users/ntu/su012/trained_model
-    parser.add_argument('-python_package_path', default='/misc/scratch11/RCMA_new_AV_MGRCA_ABAW8', type=str,
-                        help='The path to the entire repository.')
+    # Paths can be overridden with the original command-line options.
+    root = Path(__file__).resolve().parent
+    parser.add_argument('-dataset_path', default=str(root / 'data'), help='Preprocessed Aff-Wild2 directory')
+    parser.add_argument('-load_path', default=str(root / 'pretrained_model'), help='Backbone weights')
+    parser.add_argument('-save_path', default=str(root / 'runs'), help='Training output directory')
+    parser.add_argument('-python_package_path', default=str(root), help='Repository root')
+    parser.add_argument('-fusion', '--fusion', choices=('grjca', 'hgrjca'), default='grjca',
+                        help='Audio-visual fusion block for LFAN')
 
     # 1.3. Experiment name, and stamp, will be used to name the output files.
     # Stamp is used to add a string to the outpout filename, so that instances with different setting will not overwride.
@@ -99,6 +99,15 @@ if __name__ == '__main__':
                         help='Whether to plot the session-wise output/target or not?')
 
     args = parser.parse_args()
+    if args.fusion == 'hgrjca':
+        if args.model_name != 'LFAN':
+            parser.error('HGRJCA requires -model_name LFAN')
+        # Keep the original GRJCA paths intact and separate hierarchical runs.
+        args.experiment_name += '_HGRJCA'
+    if args.model_name == 'LFAN' and args.window_length != 300:
+        parser.error('GRJCA and HGRJCA require 300 time steps')
+    if any(fold not in range(6) for fold in args.folds_to_run):
+        parser.error('Choose folds 0 through 5')
     sys.path.insert(0, args.python_package_path)
 
     from experiment import Experiment

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use GRJCA or HGRJCA in your research, please cite the CVPR Workshops paper below."
+title: "GRJCA and HGRJCA for audio-visual emotion recognition"
+type: software
+authors:
+  - family-names: Praveen
+    given-names: R. Gnana
+  - family-names: Alam
+    given-names: Jahangir
+  - family-names: Charton
+    given-names: Eric
+repository-code: "https://github.com/praveena2j/ABAW8"
+url: "https://praveena2j.github.io/grjca/"
+preferred-citation:
+  type: conference-paper
+  title: "United We Stand, Divided We Fall: Handling Weak Complementarity for Audio-Visual Emotion Recognition in Valence-Arousal Space"
+  authors:
+    - family-names: Praveen
+      given-names: R. Gnana
+    - family-names: Alam
+      given-names: Jahangir
+    - family-names: Charton
+      given-names: Eric
+  collection-title: "2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)"
+  year: 2025
+  month: 6
+  start: 5741
+  end: 5751
+  doi: "10.1109/CVPRW67362.2025.00573"
+  url: "https://doi.org/10.1109/CVPRW67362.2025.00573"

@@ -1,70 +1,90 @@
-In this work, we present two audio-visual fusion models : Gated Recursive Joint Cross Attention (GRJCA) and Hierarchical Gated Recursive Joint Cross Attention (HGRJCA) for dimensional emotion recognition. We submitted our results on test set for Valence-arousal challenge of 8th ABAW competition (https://affective-behavior-analysis-in-the-wild.github.io/8th/) and achieved second place. 
+# GRJCA and HGRJCA · Gated audio–visual fusion for emotion recognition
 
-## References
-If you find this work useful in your research, please consider citing our work :pencil: and giving a star :star2: :
+**When should a model keep the original face or voice features?** Cross-attention can help when the two streams complement each other. When one stream adds little, a model may benefit from retaining the original features. Our gates learn that choice separately for audio and video at each time step.
+
+[Project page](https://praveena2j.github.io/grjca/) · [Open paper](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf) · [DOI](https://doi.org/10.1109/CVPRW67362.2025.00573) · [BibTeX](Praveen-ABAW-2025.bib) · [Training guide](docs/training.md) · [Compare fusion methods](docs/comparison.md)
+
+**CVPR Workshops 2025 · [2nd place in the 8th ABAW valence–arousal challenge](https://affective-behavior-analysis-in-the-wild.github.io/8th/)**
+DeepAVER CRIM · R. Gnana Praveen, Jahangir Alam and Eric Charton
+
+![Two joint cross-attention steps produce features that the audio and visual gates combine with their original inputs.](docs/grjca.png)
+
+[GRJCA](models/GRJCA.py) learns a weighted combination of the original features and both recursive attention outputs. [HGRJCA](models/HGRJCA.py) first gates features at each stage, then learns how to combine those stages. The released blocks take aligned sequences of features and return one fused feature vector per time step.
+
+## Try both blocks on CPU
+
+Use Python 3.12 in a clean environment. If you already have PyTorch installed, skip the install step.
+
+```bash
+git clone https://github.com/praveena2j/ABAW8.git
+cd ABAW8
+python -m pip install torch
+python quickstart_fusion.py
+```
+
+The [example](quickstart_fusion.py) runs both modules on synthetic inputs and checks the output shape and gradients to each input. It uses random weights and needs no GPU, dataset or pretrained checkpoint. Tested on CPU with Python 3.12 and PyTorch 2.11.0.
+
+### Use your own embeddings
+
+```python
+import torch
+from models.GRJCA import GRJCA_cam
+from models.HGRJCA import HGRJCA_cam
+
+video = torch.randn(2, 300, 256)  # batch, time, visual channels
+audio = torch.randn(2, 300, 128)  # same batch and time axis
+block = HGRJCA_cam().cpu().eval()  # or GRJCA_cam()
+with torch.no_grad():
+    fused = block(video, audio)
+print(fused.shape)  # torch.Size([2, 300, 384])
+```
+
+Replace the random tensors with aligned embeddings. The [temporal projections](models/dense_coattn.py) require **300 time steps**. Project other channel sizes to 256 for video and 128 for audio. Attach and train a prediction head for your task. The output above contains features, not emotion scores.
+
+## Results on Aff-Wild2
+
+[Table 2 of the paper](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf#page=7) reports test concordance correlation coefficients (CCC). Higher is better.
+
+| Audio–visual model | Valence | Arousal |
+| --- | ---: | ---: |
+| RJCA, reimplemented | 0.537 | 0.576 |
+| Dynamic cross-attention, reimplemented | 0.549 | 0.585 |
+| GRJCA | 0.556 | 0.605 |
+| **HGRJCA** | **0.561** | **0.620** |
+
+HGRJCA improved on the reimplemented RJCA baseline by **0.024 for valence** and **0.044 for arousal**. The 2024 three-stream RJCMA system used text as well as audio and video.
+
+**Challenge entry.** [Table 3](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf#page=8) reports 0.561 / 0.620 for the team submission and labels that row GRJCA. Table 2 assigns that pair to HGRJCA. We use Table 2 for per-model comparisons and report the competition rank at team level. Section 5.3 describes model selection across six folds.
+
+## Run a comparison or train on Aff-Wild2
+
+- **Aligned features** · [Compare five fusion methods](docs/comparison.md) on your own embeddings under clean, noisy, masked, delayed and missing inputs. The script writes per-seed valence and arousal CCC to CSV.
+- **Video and log-mel inputs** · [Set up the original training pipeline](docs/training.md) and select `--fusion grjca` or `--fusion hgrjca`. You will need the prepared data and pretrained backbones.
+- **Questions and reproduction reports** · [Open an issue](https://github.com/praveena2j/ABAW8/issues). Include the block, input shapes, software versions and a minimal synthetic example. Keep restricted data and model files private.
+
+## Related work
+
+| Model | Research question |
+| --- | --- |
+| [JCA · CVPRW 2022](https://github.com/praveena2j/JointCrossAttentional-AV-Fusion) | How can joint audio–visual features guide each modality? |
+| [Recursive joint attention · ICASSP 2023](https://github.com/praveena2j/RecurrentJointAttentionwithLSTMs) | How can repeated attention refine the two streams? |
+| [RJCMA · CVPRW 2024](https://github.com/praveena2j/RJCMA) | How can recursive attention combine audio, video and text? |
+| [DCA · ICME 2024](https://github.com/praveena2j/Dynamic-CrossAttention) | When should a gate retain an original feature? |
+
+## Citation
+
+If you use GRJCA or HGRJCA, please cite the [CVPR Workshops paper](https://doi.org/10.1109/CVPRW67362.2025.00573). The [March preprint](https://arxiv.org/abs/2503.12261) uses an earlier title.
+
 ```bibtex
-@article{praveen2024recursive,
-  title={United we stand, Divided we fall: Handling Weak Complementary Relationships for Audio-Visual Emotion Recognition in Valence-Arousal Space},
-  author={Praveen, R Gnana and Alam, Jahangir and Charton, Eric},
-  journal={arXiv preprint arXiv:2503.12261},
-  year={2025}
+@inproceedings{praveen2025united,
+  author    = {Praveen, R. Gnana and Alam, Jahangir and Charton, Eric},
+  title     = {United We Stand, Divided We Fall: Handling Weak Complementarity for Audio-Visual Emotion Recognition in Valence-Arousal Space},
+  booktitle = {2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)},
+  year      = {2025},
+  pages     = {5741--5751},
+  doi       = {10.1109/CVPRW67362.2025.00573},
+  url       = {https://doi.org/10.1109/CVPRW67362.2025.00573}
 }
 ```
 
-### Conda environment
-
-```
-conda create --name abaw8 pytorch torchvision torchaudio cudatoolkit=10.2 -c pytorch
-pip install tqdm matplotlib scipy pandas
-```
-
-### Code for preprocessing
-
-The code for preprocessing is provided in the preprocessing folder
-
-### Specify the settings
-
-In main.py:
-
-- Adjust the four paths in 1.2 for your machine.
-- In 1.3, name your experiment by specifying `-stamp` argument. When you are going to run the `main.py`, you need to carefully name your instance. Name determines the output directory. If two instances have the same name, then the late one will replace the early one and ruin its output.
-- In 1.4, to resume an instance, add -resume 1 to the command. For example, `python main.py -resume 0` will start a fresh run, and `python main.py -resume 1` with continue an existing instance from the checkpoint.
-- In 1.5, to efficiently debug, specify `-debug 1` so that only one trial will be loaded for each fold.
-- In 1.7, specify `-emotion` to either `arousal` or `valence`.
-- In 2.1, specify `-folds_to_run` to 0-6. For example, `-folds_to_run 0` runs fold 0. `-folds_to_run 0 1 2` runs fold 0, fold 1, and fold 2 in a row.
-
-### Run the code
-
-Usually, with all the default settings in `main.py` being correctly set, all u need to type in is like below.
-
-```
-python main.py -folds_to_run 0 -emotion "valence" -stamp "cv"
-```
-
-
-Of course, if you have more machines available, u can run one fold on each machine.
-
-```
-python main.py -folds_to_run 0 1 2 -emotion "valence" -stamp "cv"
-```
-
-Sometimes, the running is stopped falsely. To continue with the latest epoch, add `-resume 1` to the last command you were running like:
-
-```
-python main.py -folds_to_run 0 -emotion "valence" -stamp "cv" -resume 1
-```
-
-### Collect the result
-
-The results will be saved in your specified `-save_path`, which include:
-
-- training logs in csv format;
-- trained model state dict and the checkpoint.
-- predictions on unseen partition.
-
-
-
-
-## Acknowledgements
-
-The code for preprocessing and the coding framework for the proposed model is based on (https://github.com/sucv/ABAW3).
+The preprocessing approach and training framework build on [sucv/ABAW3](https://github.com/sucv/ABAW3). We thank the authors and the [ABAW organizers](https://affective-behavior-analysis-in-the-wild.github.io/8th/).
