@@ -4,8 +4,12 @@
 
 [Project page](https://praveena2j.github.io/grjca/) · [Open paper](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf) · [DOI](https://doi.org/10.1109/CVPRW67362.2025.00573) · [BibTeX](Praveen-ABAW-2025.bib) · [Training guide](docs/training.md) · [Compare fusion methods](docs/comparison.md)
 
+**[United We Stand, Divided We Fall: Handling Weak Complementarity for Audio-Visual Emotion Recognition in Valence-Arousal Space](https://doi.org/10.1109/CVPRW67362.2025.00573)**
+
 **CVPR Workshops 2025 · [2nd place in the 8th ABAW valence–arousal challenge](https://affective-behavior-analysis-in-the-wild.github.io/8th/)**
 DeepAVER CRIM · R. Gnana Praveen, Jahangir Alam and Eric Charton
+
+[**Run in Colab**](https://colab.research.google.com/github/praveena2j/ABAW8/blob/main/notebooks/ABAW8_fusion.ipynb) · [PyTorch tutorial](https://praveena2j.github.io/grjca/pytorch-tutorial/) · [Interactive gates](https://praveena2j.github.io/grjca/gated-fusion/) · [Compare Aff-Wild2 scores](https://praveena2j.github.io/grjca/aff-wild2-results/) · [CCC calculator](https://praveena2j.github.io/grjca/ccc-calculator/)
 
 ![Two joint cross-attention steps produce features that the audio and visual gates combine with their original inputs.](docs/grjca.png)
 
@@ -13,7 +17,7 @@ DeepAVER CRIM · R. Gnana Praveen, Jahangir Alam and Eric Charton
 
 ## Try both blocks on CPU
 
-Use Python 3.12 in a clean environment. If you already have PyTorch installed, skip the install step.
+The [notebook](notebooks/ABAW8_fusion.ipynb) shows how to inspect the gates at a single time step and attach a two-output regression head. For a quick local check, use Python 3.12 in a clean environment. If you already have PyTorch installed, skip the install step.
 
 ```bash
 git clone https://github.com/praveena2j/ABAW8.git
@@ -43,7 +47,7 @@ Replace the random tensors with aligned embeddings. The [temporal projections](m
 
 ## Results on Aff-Wild2
 
-[Table 2 of the paper](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf#page=7) reports test concordance correlation coefficients (CCC). Higher is better.
+[Table 2 of the paper](https://openaccess.thecvf.com/content/CVPR2025W/ABAW/papers/Rajasekhar_United_we_stand_Divided_we_fall_Handling_Weak_Complementarity_for_CVPRW_2025_paper.pdf#page=7) reports test concordance correlation coefficients (CCC). Higher is better. [Download the four rows as CSV](https://praveena2j.github.io/grjca/aff-wild2-results/aff-wild2-test.csv) or [export a two-model LaTeX comparison](https://praveena2j.github.io/grjca/aff-wild2-results/).
 
 | Audio–visual model | Valence | Arousal |
 | --- | ---: | ---: |
@@ -75,7 +79,7 @@ For experiments with incomplete facial annotations, see the [IEEE TAFFC review a
 
 ## Citation
 
-If you use GRJCA or HGRJCA, please cite the [CVPR Workshops paper](https://doi.org/10.1109/CVPRW67362.2025.00573). The [March preprint](https://arxiv.org/abs/2503.12261) uses an earlier title.
+If you use GRJCA or HGRJCA, please cite the [CVPR Workshops paper](https://doi.org/10.1109/CVPRW67362.2025.00573). [Download RIS](Praveen-ABAW-2025.ris) or [BibTeX](Praveen-ABAW-2025.bib) for your reference manager. The [March preprint](https://arxiv.org/abs/2503.12261) uses an earlier title.
 
 ```bibtex
 @inproceedings{praveen2025united,
